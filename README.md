@@ -180,7 +180,30 @@ Here are various commands to run your tests depending on your testing needs:
 
 ---
 
-## 🎯 6. Today's Topic: Playwright Locators
+## 🧩 6. Understanding the `page` object
+
+In your tests, you see `async ({ page }) => { ... }`. But what is `page`?
+
+### 📺 The "Remote Control"
+The `page` object represents a **single tab** in your browser. Think of it as your remote control. Everything you want to do on a website happens through this object:
+- `page.goto()` $\rightarrow$ Navigate to a URL.
+- `page.title()` $\rightarrow$ Get the page title.
+- `page.getByRole().click()` $\rightarrow$ Find and click an element.
+
+### 🎁 The "Fixture" Concept
+You don't create the `page` object yourself. Playwright provides it automatically. This is called a **Fixture**. 
+When a test starts, Playwright:
+1. Opens the browser.
+2. Creates an isolated context (like an Incognito window).
+3. Opens a new tab (`page`).
+4. Hands that `page` object to your test.
+
+### 📦 Object Destructuring (`{ page }`)
+The curly braces `{ page }` are a JavaScript feature called **Object Destructuring**. Playwright passes a large object containing many tools to the test. Instead of taking the whole object, `{ page }` tells JavaScript: *"Just give me the `page` property from that object."*
+
+---
+
+## 🎯 7. Today's Topic: Playwright Locators
 
 Locators are the core building block of Playwright auto-testing. They represent a way to find element(s) on the page at any given moment.
 

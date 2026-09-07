@@ -34,3 +34,18 @@ test('Demo-Locator-test', async ({ page }) => {
 
 
 });
+
+
+test('Login-test', async ({ page }) => {
+
+  // I need to test the login check 
+  await page.goto('https://practicetestautomation.com/practice-test-login/');
+  await page.getByRole('textbox', { name: 'Username' }).fill('student');
+  await page.getByLabel('Password').fill('Password123');
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByRole('link', { name: 'Log out' })).toBeVisible();
+  // click on logout button
+  await page.getByRole('link', { name: 'Log out' }).click();
+})
+
+
