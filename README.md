@@ -34,6 +34,14 @@ Platwright_TS/
   - `getByRole('button', { name: 'Primary Action' }).click()` - Simulates user button click.
   - `getByLabel('username').fill('Arka Mondal')` - Finds form field by associated `<label>` and inputs text.
 
+#### Test 3: `selection` (Dropdown Practice)
+- **Goal:** Interact with a `<select>` dropdown and verify the selection.
+- **Key Actions:**
+  - `.selectOption('AF')` - Selects an option using its value attribute.
+  - `.selectOption({ label: 'India' })` - Selects an option using its visible text.
+  - `.inputValue()` - Captures the currently selected value for logging.
+  - `expect(...).toHaveValue('IN')` - Asserts that the correct value is selected.
+
 ---
 
 ## ⚡ 2. Core Features of Playwright
