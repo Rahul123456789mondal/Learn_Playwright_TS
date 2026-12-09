@@ -9,38 +9,49 @@ Welcome to the **Playwright TypeScript Learning Project**! This project covers s
 ### 📁 Project Structure
 ```
 Platwright_TS/
+├── .github/
+│   └── workflows/
+│       └── playwright.yml       # GitHub Actions CI workflow for Playwright tests
+├── screenshots/                 # Captured element, viewport, and full-page screenshots
+│   ├── myntra-dropdown.png
+│   ├── myntra-viewport.png
+│   └── myntra-results-full.png
 ├── tests/
-│   ├── demo.spec.ts       # Main learning test suite (Title verification & Locators)
-│   └── example.spec.ts    # Default Playwright example test file
-├── playwright.config.ts   # Main Playwright configuration file
-├── package.json           # Project dependencies & scripts
-└── README.md              # Documentation & Learning Guide
+│   ├── AutoSuggestDemo.spec.ts  # Auto-searched / auto-suggest dropdown & screenshot handling
+│   ├── demo.spec.ts             # Title verification, Playwright locators & login flow
+│   ├── example.spec.ts          # Playwright starter tests & <select> dropdown practice
+│   ├── ifreamHandel.spec.ts     # iFrame handling with frameLocator()
+│   └── JSAlertsDemo.spec.ts     # JavaScript Alert, Confirm & Prompt dialog handling
+├── playwright.config.ts         # Main Playwright configuration file
+├── package.json                 # Project dependencies & scripts
+└── README.md                    # Documentation & Learning Guide
 ```
 
 ### 🔍 What Was Added into This Project
 
-#### Test 1: `demo-test-pagetitel-verification`
-- **Goal:** Navigate to a website, capture the page title, log it, and assert the title.
-- **Key Actions:**
-  - `page.goto('https://eventhub.rahulshettyacademy.com/')` - Navigates to target URL.
-  - `page.title()` - Retrieves the document title.
-  - `expect(page).toHaveTitle(...)` - Web-first assertion validating title accuracy.
+#### 1. `tests/demo.spec.ts` — Basics, Locators & Login Flow
+- **`demo-test-pagetitel-verification`:** Navigates to `https://eventhub.rahulshettyacademy.com/`, captures `page.title()`, logs it, and asserts with `expect(page).toHaveTitle(...)`.
+- **`Demo-Locator-test`:** Practices `getByRole('heading', { name: 'Buttons' })`, `toBeVisible()`, `.textContent()`, `getByRole('button', ...)`, and `getByLabel('username').fill(...)`.
+- **`Login-test`:** Automates login and logout on `https://practicetestautomation.com/practice-test-login/` using `getByRole('textbox', { name: 'Username' })`, `getByLabel('Password')`, and `getByRole('button', { name: 'Submit' })`.
 
-#### Test 2: `Demo-Locator-test` (Today's Topic)
-- **Goal:** Interact with webpage elements using Playwright locators.
-- **Key Actions:**
-  - `getByRole('heading', { name: 'Buttons' })` - Locates heading and asserts visibility with `toBeVisible()`.
-  - `.textContent()` - Extracts inner text from element.
-  - `getByRole('button', { name: 'Primary Action' }).click()` - Simulates user button click.
-  - `getByLabel('username').fill('Arka Mondal')` - Finds form field by associated `<label>` and inputs text.
+#### 2. `tests/example.spec.ts` — Starter Tests & `<select>` Dropdown
+- **`has title` & `get started link`:** Default Playwright starter checks on `https://playwright.dev/`.
+- **`selection`:** Selects options in a `<select>` dropdown on `https://www.testmuai.com/selenium-playground/input-form-demo/` using `.selectOption('AF')` (by value) and `.selectOption({ label: 'India' })` (by visible text), then verifies with `.inputValue()` and `expect(...).toHaveValue('IN')`.
 
-#### Test 3: `selection` (Dropdown Practice)
-- **Goal:** Interact with a `<select>` dropdown and verify the selection.
+#### 3. `tests/JSAlertsDemo.spec.ts` — JavaScript Dialogs (`alert`, `confirm`, `prompt`)
+- **`Handle Simple Alert`, `Handle Confirm Alert`, `Handle Prompt Alert`, `Handle More Alert`:** Registers `page.on('dialog', ...)` listeners before triggering buttons, inspects `dialog.message()`, and handles dialogs via `dialog.accept()`, `dialog.dismiss()`, or `dialog.accept('Arka Automation')`.
+
+#### 4. `tests/ifreamHandel.spec.ts` — iFrame Handling
+- **`iframe Handel`:** Navigates to `https://demoqa.com/frames` and targets elements inside `#frame1` and `#frame2` using `page.frameLocator(...)`.
+
+#### 5. `tests/AutoSuggestDemo.spec.ts` — Auto-Searched / Auto-Suggest Dropdown (Latest)
+- **Goal:** Type a partial query into a live search bar, wait for dynamic suggestions, iterate through results to click a matching option, verify navigation, and save screenshots.
 - **Key Actions:**
-  - `.selectOption('AF')` - Selects an option using its value attribute.
-  - `.selectOption({ label: 'India' })` - Selects an option using its visible text.
-  - `.inputValue()` - Captures the currently selected value for logging.
-  - `expect(...).toHaveValue('IN')` - Asserts that the correct value is selected.
+  - `getByPlaceholder('Search for products, brands and more').pressSequentially('Adid', { delay: 100 })` — Simulates real typing character-by-character so the auto-suggest dropdown triggers reliably.
+  - `expect(SuggationName.first()).toBeVisible()` — Waits until dynamic dropdown items render.
+  - `.count()` & `.nth(i).textContent()` — Loops through suggestion items, logs each one, and clicks `'Adidas Shoes'`.
+  - `dropdownBox.screenshot(...)` & `page.screenshot({ ..., fullPage: true })` — Captures element, viewport, and full-page screenshots into `screenshots/`.
+  - `expect(page).toHaveURL(/adidas-shoes/i)` — Confirms navigation to the expected search results page.
 
 ---
 
@@ -157,6 +168,7 @@ Here are various commands to run your tests depending on your testing needs:
 - **Run a specific test file:**
   ```bash
   npx playwright test tests/demo.spec.ts
+  npx playwright test tests/AutoSuggestDemo.spec.ts
   ```
 
 - **Run a specific test by title/grep pattern:**
@@ -261,3 +273,55 @@ test('Demo-Locator-test', async ({ page }) => {
 1. **Auto-Waiting:** You do not need `Thread.sleep()` or explicit driver wait commands before `.click()` or `.fill()`. Playwright waits for element readiness automatically.
 2. **Web-First Assertions:** Always prefer `await expect(locator).toBeVisible()` over manual `if/else` assertions.
 3. **Inspectors:** Use `await page.pause()` or `npx playwright test --debug` when fine-tuning locators.
+
+---
+
+## 🔎 8. Handling Auto-Searched (Auto-Suggest) Dropdowns (`tests/AutoSuggestDemo.spec.ts`)
+
+Unlike standard `<select>` elements (where `selectOption()` works), auto-searched dropdowns render dynamic `<ul>` / `<li>` lists in response to keystroke events.
+
+### 🛠️ Key Techniques Used
+
+1. **Use `pressSequentially()` instead of `fill()`:**
+   - `.fill()` sets the input value immediately in one step, which some search widgets ignore or debounce incorrectly.
+   - `.pressSequentially('Adid', { delay: 100 })` types one character at a time with a small delay, triggering live suggestion requests just like a real user.
+2. **Wait for Dynamic Options to Appear:**
+   - Use `await expect(SuggationName.first()).toBeVisible()` before counting or looping over suggestions.
+3. **Iterate & Select the Desired Option:**
+   - Use `.count()` and `.nth(i).textContent()` to inspect each suggestion and `.click()` the matching item.
+4. **Capture Visual Evidence with Screenshots:**
+   - **Element screenshot:** `await dropdownBox.screenshot({ path: 'screenshots/myntra-dropdown.png' })`
+   - **Viewport screenshot:** `await page.screenshot({ path: 'screenshots/myntra-viewport.png' })`
+   - **Full-page screenshot:** `await page.screenshot({ path: 'screenshots/myntra-results-full.png', fullPage: true })`
+
+### 💻 Code Example (`tests/AutoSuggestDemo.spec.ts`)
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('AutoSuggest Practice', () => {
+  test('Auto Suggation Handle', async ({ page }) => {
+    await page.goto('https://www.myntra.com/');
+
+    const searchInput = page.getByPlaceholder('Search for products, brands and more');
+    await searchInput.pressSequentially('Adid', { delay: 100 });
+
+    const SuggationName = page.locator("//ul[@class='desktop-group']//li");
+    await expect(SuggationName.first()).toBeVisible();
+
+    const dropdownBox = page.locator('div.desktop-autoSuggest');
+    await dropdownBox.screenshot({ path: 'screenshots/myntra-dropdown.png' });
+
+    const count = await SuggationName.count();
+    for (let i = 0; i < count; i++) {
+      const text = (await SuggationName.nth(i).textContent())?.trim();
+      if (text === 'Adidas Shoes') {
+        await SuggationName.nth(i).click();
+        break;
+      }
+    }
+
+    await expect(page).toHaveURL(/adidas-shoes/i);
+  });
+});
+```
